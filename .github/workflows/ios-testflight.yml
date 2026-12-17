@@ -7,6 +7,10 @@ name: iPhone – TestFlight
 # O número da build é "minutos desde 01/01/2026", então sempre cresce.
 on:
   workflow_dispatch:
+  # Enquanto este arquivo não está na main, a branch de teste dispara sozinha.
+  push:
+    branches: [testflight-iphone]
+    paths: ['.github/workflows/ios-testflight.yml', 'native/ios/**']
 
 permissions:
   contents: read
