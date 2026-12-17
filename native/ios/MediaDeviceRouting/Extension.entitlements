@@ -9,7 +9,7 @@
 	     建たない理由が 1 つ増えるだけ。 -->
 	<key>com.apple.developer.media-device-extension</key>
 	<array>
-		<string>media-device-protocol.com.nexusworks.equalizer</string>
+		<string>media-device-protocol.com.nexusworksdigital.nexusequalizer</string>
 	</array>
 </dict>
 </plist>

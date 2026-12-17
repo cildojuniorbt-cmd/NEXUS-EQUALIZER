@@ -1,6 +1,6 @@
 name: NexusEqualizer
 options:
-  bundleIdPrefix: com.nexusworks
+  bundleIdPrefix: com.nexusworksdigital
   deploymentTarget:
     iOS: "27.0"
   createIntermediateGroups: true
@@ -15,6 +15,7 @@ targets:
       - path: StandaloneApp
         excludes:
           - README.md
+      - path: Assets.xcassets
       - path: MediaDeviceRouting/AudioIO.swift
       - path: MediaDeviceRouting/LocalLink.m
     dependencies:
@@ -28,12 +29,13 @@ targets:
       - sdk: Network.framework
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.nexusworks.equalizer
+        PRODUCT_BUNDLE_IDENTIFIER: com.nexusworksdigital.nexusequalizer
         PRODUCT_NAME: NEXUS EQUALIZER
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1,2"
         INFOPLIST_KEY_CFBundleDisplayName: NEXUS EQUALIZER
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_FILE: MediaDeviceRouting/App-Info.plist
         CODE_SIGN_ENTITLEMENTS: MediaDeviceRouting/App.entitlements
         SWIFT_OBJC_BRIDGING_HEADER: MediaDeviceRouting/App-Bridging-Header.h
@@ -51,7 +53,7 @@ targets:
         product: NexusEqualizerCore
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.nexusworks.equalizer.auv3
+        PRODUCT_BUNDLE_IDENTIFIER: com.nexusworksdigital.nexusequalizer.auv3
         PRODUCT_NAME: NEXUS Equalizer AUv3
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1,2"
@@ -78,7 +80,7 @@ targets:
       - sdk: ExtensionFoundation.framework
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.nexusworks.equalizer.mde
+        PRODUCT_BUNDLE_IDENTIFIER: com.nexusworksdigital.nexusequalizer.mde
         PRODUCT_NAME: NEXUS EQUALIZER Media Device
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1,2"

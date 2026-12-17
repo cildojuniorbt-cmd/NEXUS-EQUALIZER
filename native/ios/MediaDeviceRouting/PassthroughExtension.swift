@@ -25,7 +25,7 @@ import os
 //   1. entitlement com.apple.developer.media-device-extension の値
 //   2. Info.plist の UTExportedTypeDeclarations / UTTypeIdentifier
 //   3. protocolType
-let kProtocolID = "media-device-protocol.com.nexusworks.equalizer"
+let kProtocolID = "media-device-protocol.com.nexusworksdigital.nexusequalizer"
 
 let log = Logger(subsystem: "com.nexusworks.equalizer", category: "extension")
 
