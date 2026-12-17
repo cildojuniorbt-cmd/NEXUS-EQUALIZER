@@ -80,6 +80,18 @@ jobs:
             echo "::error title=Falha ao compilar (archive)::${msg}"
             exit 1
           fi
+          # Sem assinatura no archive, os direitos (entitlements) não entram nos
+          # pacotes; o exportador precisa deles (extensão Media Device). Gravamos com
+          # uma assinatura local provisória; a de distribuição é refeita na exportação.
+          APP=$(ls -d "$RUNNER_TEMP"/NexusEqualizer.xcarchive/Products/Applications/*.app | head -1)
+          for X in "$APP"/Extensions/*.appex; do
+            codesign --force --sign - --entitlements MediaDeviceRouting/Extension.entitlements "$X"
+          done
+          for X in "$APP"/PlugIns/*.appex; do
+            codesign --force --sign - "$X"
+          done
+          codesign --force --sign - --entitlements MediaDeviceRouting/App.entitlements "$APP"
+          codesign -d --entitlements - "$APP" 2>&1 | grep -q media-device-extension || { echo "::error title=Sem entitlement::O app ficou sem o entitlement da extensão Media Device."; exit 1; }
           cat > "$RUNNER_TEMP/export.plist" <<PL
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
