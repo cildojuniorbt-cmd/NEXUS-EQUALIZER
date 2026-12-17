@@ -3,3 +3,4 @@ dist/
 node_modules/
 
 native/android/app/src/main/assets/studio/
+native/ios/StudioWeb/

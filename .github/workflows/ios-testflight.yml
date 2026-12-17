@@ -10,7 +10,7 @@ on:
   # Enquanto este arquivo não está na main, a branch de teste dispara sozinha.
   push:
     branches: [testflight-iphone]
-    paths: ['.github/workflows/ios-testflight.yml', 'native/ios/**']
+    paths: ['.github/workflows/ios-testflight.yml', 'native/ios/**', 'src/**', 'index.html', 'public/**']
 
 permissions:
   contents: read
@@ -41,6 +41,21 @@ jobs:
           echo "VERSAO=$VERSAO" >> $GITHUB_ENV
           echo "BUILD=$BUILD" >> $GITHUB_ENV
           echo "Versão $VERSAO (build $BUILD)"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Interface do Studio (a mesma do Android)
+        working-directory: .
+        run: |
+          npm install
+          npm test
+          NEXUS_NATIVE=true npm run build
+          rm -rf native/ios/StudioWeb
+          mkdir -p native/ios/StudioWeb
+          cp -r dist/. native/ios/StudioWeb/
+          test -f native/ios/StudioWeb/index.html || { echo "::error::Studio sem index.html"; exit 1; }
 
       - name: Gerar o projeto Xcode
         run: |

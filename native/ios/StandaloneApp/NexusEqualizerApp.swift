@@ -4,7 +4,7 @@ import SwiftUI
 struct NexusEqualizerApp: App {
     var body: some Scene {
         WindowGroup {
-            EqualizerView()
+            StudioScreen() // mesma interface do Android (NEXUS Studio)
         }
     }
 }

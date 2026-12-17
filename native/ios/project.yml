@@ -16,6 +16,11 @@ targets:
         excludes:
           - README.md
       - path: Assets.xcassets
+      # Interface web do Studio (a mesma do Android), gerada no CI por NEXUS_NATIVE=true npm run build
+      - path: StudioWeb
+        type: folder
+        buildPhase: resources
+        optional: true
       - path: MediaDeviceRouting/AudioIO.swift
       - path: MediaDeviceRouting/LocalLink.m
     dependencies:
@@ -27,6 +32,7 @@ targets:
         embed: true
       - sdk: AVFoundation.framework
       - sdk: Network.framework
+      - sdk: WebKit.framework
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nexusworksdigital.nexusequalizer
