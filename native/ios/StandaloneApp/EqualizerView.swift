@@ -15,7 +15,7 @@ struct EqualizerView: View {
     var body: some View {
         ZStack {
             Color(red: 0.035, green: 0.055, blue: 0.075).ignoresSafeArea()
-            ScrollView {
+            ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 22) {
                     header
                     statusPanel
@@ -25,6 +25,7 @@ struct EqualizerView: View {
                     platformNotice
                     footer
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20)
                 .padding(.top, 18)
                 .padding(.bottom, 30)
@@ -153,9 +154,12 @@ struct EqualizerView: View {
                                 audioIO.setBandGain(index: index, gainDB: value)
                             }
                         ), in: -18...18, step: 0.5)
-                        .rotationEffect(.degrees(-90))
-                        .frame(width: 105, height: 26)
                         .tint(.cyan)
+                        .frame(width: 105, height: 26)
+                        .rotationEffect(.degrees(-90))
+                        // rotationEffect não muda o espaço ocupado: sem este frame, cada
+                        // faixa ocupava 105 pt de largura e as 10 faixas estouravam a tela.
+                        .frame(width: 28, height: 105)
                         Text(frequencyLabel(frequencies[index]))
                             .font(.system(size: 8, weight: .medium))
                             .foregroundStyle(.white.opacity(0.55))
@@ -164,7 +168,7 @@ struct EqualizerView: View {
                     .frame(maxWidth: .infinity)
                 }
             }
-            .frame(height: 145)
+            .frame(height: 175)
             .padding(.vertical, 10)
             .padding(.horizontal, 5)
             .background(.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 15))
