@@ -69,3 +69,4 @@ jobs:
           gh release create play-latest NexusEqualizer-Play.aab --prerelease --target "${{ github.sha }}" \
             --title "NEXUS EQ Google Play (latest)" --notes "Pacote para enviar ao Play Console. Commit: ${{ github.sha }}"
 # rebuild 1797656371
+# rebuild 1797656483
