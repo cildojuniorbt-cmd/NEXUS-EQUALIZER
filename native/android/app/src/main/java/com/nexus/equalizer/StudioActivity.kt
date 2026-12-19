@@ -25,6 +25,7 @@ import androidx.webkit.WebViewAssetLoader
 class StudioActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var effects: NexusEffectManager
+    private lateinit var pro: ProManager
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,6 +34,7 @@ class StudioActivity : Activity() {
         window.navigationBarColor = Color.parseColor("#0B0B0D")
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         effects = NexusEffectManager.get(applicationContext).also { it.start() }
+        pro = ProManager.get(applicationContext).also { it.connect { } }
         if (android.os.Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 1)
 
         val loader = WebViewAssetLoader.Builder()
@@ -63,6 +65,22 @@ class StudioActivity : Activity() {
         web.loadUrl("https://${WebViewAssetLoader.DEFAULT_DOMAIN}/assets/studio/index.html")
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (!BuildConfig.PLAY_STORE) return
+        val left = pro.trialDaysLeft()
+        if (!pro.owned && left > 0 && getSharedPreferences("nexus_pro", MODE_PRIVATE).getBoolean("trial_info_shown", false).not()) {
+            getSharedPreferences("nexus_pro", MODE_PRIVATE).edit().putBoolean("trial_info_shown", true).apply()
+            android.app.AlertDialog.Builder(this)
+                .setTitle("Teste grátis de ${ProManager.TRIAL_DAYS} dias")
+                .setMessage("Tudo liberado por ${ProManager.TRIAL_DAYS} dias, sem cobrança automática. Depois, o NEXUS EQ Pro custa ${pro.price()} uma única vez pelo Google Play.")
+                .setPositiveButton("Começar", null).show()
+        }
+    }
+
+    private fun isEnablePlan(json: String): Boolean = try { JSONObject(json).optBoolean("enabled", false) } catch (_: Exception) { false }
+    private fun disabledPlan(json: String): String = try { JSONObject(json).put("enabled", false).toString() } catch (_: Exception) { json }
+
     @Deprecated("Activity API")
     override fun onBackPressed() { if (web.canGoBack()) web.goBack() else super.onBackPressed() }
 
@@ -81,6 +99,16 @@ class StudioActivity : Activity() {
 
     inner class Bridge {
         @JavascriptInterface fun apply(planJson: String): String {
+            // After the 7-day trial, turning the equalizer on requires NEXUS EQ Pro (Play build only).
+            if (!pro.entitled() && isEnablePlan(planJson)) {
+                effects.apply(disabledPlan(planJson))
+                runOnUiThread {
+                    stopService(Intent(this@StudioActivity, EffectService::class.java))
+                    pro.showPaywall(this@StudioActivity)
+                }
+                return JSONObject().put("platform", "android").put("state", "unavailable")
+                    .put("message", "Teste grátis encerrado: libere o NEXUS EQ Pro para usar o equalizador.").put("sessions", 0).toString()
+            }
             val result = effects.apply(planJson)
             runOnUiThread {
                 val svc = Intent(this@StudioActivity, EffectService::class.java)
@@ -91,6 +119,10 @@ class StudioActivity : Activity() {
         }
         @JavascriptInterface fun status(): String = effects.status()
         @JavascriptInterface fun checkUpdates() {
+            if (BuildConfig.PLAY_STORE) {
+                notifyUpdateUi(JSONObject().put("status", "current").put("message", "As atualizações chegam automaticamente pela Google Play."))
+                return
+            }
             InAppUpdater.check(this@StudioActivity) { result ->
                 result.onSuccess { update ->
                     pendingUpdate = update
@@ -104,12 +136,13 @@ class StudioActivity : Activity() {
             }
         }
         @JavascriptInterface fun installUpdate() {
+            if (BuildConfig.PLAY_STORE) return
             val update = pendingUpdate
             if (update == null) { notifyUpdateUi(JSONObject().put("status", "error").put("message", "Verifique atualizações novamente antes de instalar.")); return }
             InAppUpdater.downloadAndInstall(this@StudioActivity, update) { message ->
                 notifyUpdateUi(JSONObject().put("status", "installing").put("message", message).put("version", update.version).put("notes", update.notes))
             }
         }
-        @JavascriptInterface fun openClassic() { runOnUiThread { startActivity(Intent(this@StudioActivity, MainActivity::class.java)) } }
+        @JavascriptInterface fun openClassic() { runOnUiThread { if (pro.entitled()) startActivity(Intent(this@StudioActivity, MainActivity::class.java)) else pro.showPaywall(this@StudioActivity) } }
     }
 }

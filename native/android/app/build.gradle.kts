@@ -5,14 +5,28 @@ plugins {
 
 android {
     namespace = "com.nexus.equalizer"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.nexus.equalizer"
+        applicationId = "com.nexusworksdigital.nexusequalizer"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = System.getenv("APP_VERSION_CODE")?.toIntOrNull() ?: 2
         versionName = System.getenv("APP_VERSION_NAME") ?: "0.2.0"
+    }
+
+    // "play": Google Play build (Play Billing, 7-day trial + lifetime Pro, updates only through the Play Store).
+    // "direct": APK published on GitHub for testers (built-in updater, no purchases).
+    flavorDimensions += "store"
+    productFlavors {
+        create("play") {
+            dimension = "store"
+            buildConfigField("boolean", "PLAY_STORE", "true")
+        }
+        create("direct") {
+            dimension = "store"
+            buildConfigField("boolean", "PLAY_STORE", "false")
+        }
     }
 
     signingConfigs {
@@ -47,6 +61,7 @@ dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.annotation:annotation:1.9.1")
+    implementation("com.android.billingclient:billing:8.0.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }

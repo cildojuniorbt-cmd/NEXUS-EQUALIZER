@@ -62,6 +62,8 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The classic panel also changes the audio: after the trial it needs NEXUS EQ Pro (Play build only).
+        if (!ProManager.get(applicationContext).entitled()) { finish(); return }
         window.statusBarColor = bg
         window.navigationBarColor = bg
         if (Build.VERSION.SDK_INT >= 29) {
@@ -83,6 +85,7 @@ class MainActivity : Activity() {
 
 
     private fun checkForUpdates(silent: Boolean = false) {
+        if (BuildConfig.PLAY_STORE) { updateStatusText.text = "As atualizações chegam automaticamente pela Google Play."; return }
         updateStatusText.text = "Consultando servidor de atualizações…"
         InAppUpdater.check(this) { result ->
             result.onSuccess { update ->
