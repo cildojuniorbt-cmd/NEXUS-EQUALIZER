@@ -62,7 +62,8 @@ jobs:
         run: |
           # remove espaços/quebras de linha coladas sem querer nos segredos
           export ANDROID_KEYSTORE_PASSWORD="$(printf '%s' "$ANDROID_KEYSTORE_PASSWORD" | tr -d '\r\n' | sed 's/^ *//; s/ *$//')"
-          export ANDROID_KEY_PASSWORD="$(printf '%s' "$ANDROID_KEY_PASSWORD" | tr -d '\r\n' | sed 's/^ *//; s/ *$//')"
+          # chave PKCS12: a senha da chave é a mesma do arquivo
+          export ANDROID_KEY_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
           export ANDROID_KEY_ALIAS="$(printf '%s' "$ANDROID_KEY_ALIAS" | tr -d '\r\n' | sed 's/^ *//; s/ *$//')"
           keytool -list -keystore "$ANDROID_KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null 2>&1 \
             && echo "Chave e senha conferem." \
