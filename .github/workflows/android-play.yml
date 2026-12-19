@@ -46,7 +46,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then echo "::warning::Sem ANDROID_KEYSTORE_BASE64: o pacote sai sem assinatura (só verificação de compilação)."; exit 0; fi
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/nexus-release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$RUNNER_TEMP/nexus-release.jks"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/nexus-release.jks" >> "$GITHUB_ENV"
       - name: Unit tests
         working-directory: native/android
@@ -59,7 +59,15 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           APP_VERSION_NAME: '1.0.0'
           APP_VERSION_CODE: ${{ github.run_number }}
-        run: gradle bundlePlayRelease
+        run: |
+          # remove espaços/quebras de linha coladas sem querer nos segredos
+          export ANDROID_KEYSTORE_PASSWORD="$(printf '%s' "$ANDROID_KEYSTORE_PASSWORD" | tr -d '\r\n' | sed 's/^ *//; s/ *$//')"
+          export ANDROID_KEY_PASSWORD="$(printf '%s' "$ANDROID_KEY_PASSWORD" | tr -d '\r\n' | sed 's/^ *//; s/ *$//')"
+          export ANDROID_KEY_ALIAS="$(printf '%s' "$ANDROID_KEY_ALIAS" | tr -d '\r\n' | sed 's/^ *//; s/ *$//')"
+          keytool -list -keystore "$ANDROID_KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null 2>&1 \
+            && echo "Chave e senha conferem." \
+            || { echo "::error title=Senha da chave::A senha do segredo ANDROID_KEYSTORE_PASSWORD não abre a chave. Copie de novo do arquivo SEGREDOS-GITHUB-EQUALIZADOR.txt."; exit 1; }
+          gradle bundlePlayRelease
       - name: Publish the bundle on the play-latest pre-release
         env:
           GH_TOKEN: ${{ github.token }}
